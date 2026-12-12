@@ -9,6 +9,9 @@ node_modules/
 /dist
 /coverage
 
+# Built by CI (see .github/workflows/deploy.yml)
+/docs
+
 # Logs
 *.log
 npm-debug.log*
