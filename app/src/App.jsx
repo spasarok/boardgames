@@ -1,5 +1,5 @@
-import {useMemo, useState, useCallback} from 'react'
-import {DataGrid} from '@mui/x-data-grid'
+import {useMemo, useState, useCallback, useRef, useEffect} from 'react'
+import {DataGrid, gridSortedRowIdsSelector} from '@mui/x-data-grid'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
@@ -8,6 +8,7 @@ import Collapse from '@mui/material/Collapse'
 import Typography from '@mui/material/Typography'
 import CssBaseline from '@mui/material/CssBaseline'
 import Chip from '@mui/material/Chip'
+import Tooltip from '@mui/material/Tooltip'
 import {ThemeProvider, createTheme, useTheme} from '@mui/material/styles'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import rawData from '../data/games.yaml'
@@ -113,7 +114,7 @@ function ChipList({values, selectedValues, onToggle}) {
     )
 }
 
-function GameCard({row, selectedCategories, onCategoryToggle}) {
+function GameCard({row, selectedMechanics, onMechanicToggle, selectedThemes, onThemeToggle}) {
     const statusEntry = statusIconMap[row.status]
     const StatusIcon = statusEntry ? MuiIcons[statusEntry.icon] : null
     const ownershipEntry = ownershipIconMap[row.ownership]
@@ -129,10 +130,12 @@ function GameCard({row, selectedCategories, onCategoryToggle}) {
                 <Box sx={{display: 'flex', alignItems: 'center', gap: 1, mb: 0.5}}>
                     {StatusIcon && <StatusIcon fontSize="small" sx={{color: statusEntry.color}} titleAccess={statusEntry.key}/>}
                     <Typography variant="subtitle1" fontWeight="bold" sx={{flex: 1}}>{row.name}</Typography>
-                    {row.cooperative && <Typography variant="caption" sx={{bgcolor: 'action.selected', px: 0.75, py: 0.25, borderRadius: 0.5}}>Co-op</Typography>}
+                    {row.mechanics.includes('Cooperative') && <Typography variant="caption" sx={{bgcolor: 'action.selected', px: 0.75, py: 0.25, borderRadius: 0.5}}>Co-op</Typography>}
+                    {row.mechanics.includes('Semi-cooperative') && <Typography variant="caption" sx={{bgcolor: 'action.selected', px: 0.75, py: 0.25, borderRadius: 0.5}}>Semi-coop</Typography>}
                     {OwnershipIcon && <OwnershipIcon fontSize="small" sx={{color: ownershipEntry.color}} titleAccess={ownershipEntry.key}/>}
                 </Box>
-                {row.categories.length > 0 && <Box sx={{mb: 0.75}}><ChipList values={row.categories} selectedValues={selectedCategories} onToggle={onCategoryToggle}/></Box>}
+                {row.mechanics.length > 0 && <Box sx={{mb: 0.75}}><ChipList values={row.mechanics} selectedValues={selectedMechanics} onToggle={onMechanicToggle}/></Box>}
+                {row.themes.length > 0 && <Box sx={{mb: 0.75}}><ChipList values={row.themes} selectedValues={selectedThemes} onToggle={onThemeToggle}/></Box>}
                 {meta && <Typography variant="body2" color="text.secondary">{meta}</Typography>}
             </CardContent>
         </Card>
@@ -148,7 +151,23 @@ const ownershipIconMap = Object.fromEntries(
 
 export default function App() {
     const muiTheme = useTheme()
-    const isMobile = useMediaQuery(muiTheme.breakpoints.down('md'))
+    const mdBreakpoint = useMediaQuery(muiTheme.breakpoints.down('md'))
+    const pageRef = useRef(null)
+    const [tableOverflows, setTableOverflows] = useState(false)
+
+    useEffect(() => {
+        const el = pageRef.current
+        if (!el) return
+        // 50 + 60 + 300 + 120 + 120 + 90 + 130 + 80 + ~30 chrome = ~980
+        const MIN_TABLE_WIDTH = 1000
+        const ro = new ResizeObserver(([entry]) => {
+            setTableOverflows(entry.contentRect.width < MIN_TABLE_WIDTH)
+        })
+        ro.observe(el)
+        return () => ro.disconnect()
+    }, [])
+
+    const isMobile = mdBreakpoint || tableOverflows
 
     const rows = useMemo(
         () =>
@@ -160,7 +179,8 @@ export default function App() {
                     name,
                     status: game.status ?? null,
                     cooperative: game.cooperative === true,
-                    categories: Array.isArray(game.categories) ? game.categories : [],
+                    mechanics: Array.isArray(game.mechanics) ? game.mechanics : [],
+                    themes: Array.isArray(game.themes) ? game.themes : [],
                     players: pc ? `${pc.min}–${pc.max}` : '',
                     playerMin: pc?.min ?? null,
                     playerMax: pc?.max ?? null,
@@ -173,9 +193,15 @@ export default function App() {
         []
     )
 
-    const allCategories = useMemo(() => {
+    const allMechanics = useMemo(() => {
         const set = new Set()
-        rows.forEach(r => r.categories.forEach(c => set.add(c)))
+        rows.forEach(r => r.mechanics.forEach(c => set.add(c)))
+        return [...set].sort()
+    }, [rows])
+
+    const allThemes = useMemo(() => {
+        const set = new Set()
+        rows.forEach(r => r.themes.forEach(t => set.add(t)))
         return [...set].sort()
     }, [rows])
 
@@ -186,7 +212,7 @@ export default function App() {
 
     const playersRange = useMemo(() => {
         const vals = rows.flatMap(r => [r.playerMin, r.playerMax]).filter(v => v != null)
-        return vals.length ? [Math.min(...vals), Math.max(...vals)] : [1, 10]
+        return vals.length ? [Math.min(...vals), 12] : [1, 12]
     }, [rows])
 
     const weightOptions = useMemo(() => Object.keys(rawWeights.weights ?? rawWeights), [])
@@ -195,8 +221,10 @@ export default function App() {
         favoritesOnly: false,
         ownedOnly: false,
         cooperative: 'all',
-        categories: [],
-        categoriesMode: 'any',
+        mechanics: [],
+        mechanicsMode: 'any',
+        themes: [],
+        themesMode: 'any',
         playTimeMax: null,
         playerCount: null,
         weights: [],
@@ -209,13 +237,20 @@ export default function App() {
         return rows.filter(row => {
             if (filters.favoritesOnly && row.status !== 'Favorite') return false
             if (filters.ownedOnly && row.ownership !== 'Own' && row.ownership !== 'Trade/Sell') return false
-            if (filters.cooperative === 'cooperative' && !row.cooperative) return false
-            if (filters.cooperative === 'competitive' && row.cooperative) return false
+            if (filters.cooperative === 'cooperative' && !row.mechanics.includes('Cooperative') && !row.mechanics.includes('Semi-cooperative')) return false
+            if (filters.cooperative === 'competitive' && (row.mechanics.includes('Cooperative') || row.mechanics.includes('Semi-cooperative'))) return false
 
-            if (filters.categories.length > 0) {
-                const match = filters.categoriesMode === 'any'
-                    ? filters.categories.some(c => row.categories.includes(c))
-                    : filters.categories.every(c => row.categories.includes(c))
+            if (filters.mechanics.length > 0) {
+                const match = filters.mechanicsMode === 'any'
+                    ? filters.mechanics.some(c => row.mechanics.includes(c))
+                    : filters.mechanics.every(c => row.mechanics.includes(c))
+                if (!match) return false
+            }
+
+            if (filters.themes.length > 0) {
+                const match = filters.themesMode === 'any'
+                    ? filters.themes.some(t => row.themes.includes(t))
+                    : filters.themes.every(t => row.themes.includes(t))
                 if (!match) return false
             }
 
@@ -240,16 +275,52 @@ export default function App() {
         })
     }, [rows, filters])
 
-    const handleCategoryToggle = useCallback((cat) => {
+    const handleMechanicToggle = useCallback((cat) => {
         setFilters(f => ({
             ...f,
-            categories: f.categories.includes(cat)
-                ? f.categories.filter(c => c !== cat)
-                : [...f.categories, cat],
+            mechanics: f.mechanics.includes(cat)
+                ? f.mechanics.filter(c => c !== cat)
+                : [...f.mechanics, cat],
         }))
     }, [])
 
+    const handleThemeToggle = useCallback((theme) => {
+        setFilters(f => ({
+            ...f,
+            themes: f.themes.includes(theme)
+                ? f.themes.filter(t => t !== theme)
+                : [...f.themes, theme],
+        }))
+    }, [])
+
+    const effectiveSelectedMechanics = useMemo(() => {
+        const cats = [...filters.mechanics]
+        if (filters.cooperative === 'cooperative') {
+            if (!cats.includes('Cooperative')) cats.push('Cooperative')
+            if (!cats.includes('Semi-cooperative')) cats.push('Semi-cooperative')
+        }
+        return cats
+    }, [filters.mechanics, filters.cooperative])
+
     const columns = useMemo(() => [
+        {
+            field: '__rowNum__',
+            headerName: '#',
+            width: 50,
+            sortable: false,
+            disableColumnMenu: true,
+            align: 'center',
+            headerAlign: 'center',
+            renderCell: (params) => {
+                const sortedIds = gridSortedRowIdsSelector(params.api.state, params.api.instanceId)
+                const index = sortedIds.indexOf(params.id)
+                return (
+                    <Box sx={{display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%'}}>
+                        {index + 1}
+                    </Box>
+                )
+            },
+        },
         {
             field: 'status',
             headerName: 'Status',
@@ -263,48 +334,62 @@ export default function App() {
                 const entry = statusIconMap[value]
                 if (!entry) return null
                 const Icon = MuiIcons[entry.icon]
-                return Icon ? <Icon fontSize="small" sx={{color: entry.color}} titleAccess={entry.key}/> : null
+                return Icon ? <Box sx={{display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%'}}><Icon fontSize="small" sx={{color: entry.color}} titleAccess={entry.key}/></Box> : null
             },
         },
-        {field: 'name', headerName: 'Game', sortable: true, minWidth: 125},
-        {field: 'cooperative', headerName: 'Cooperative', type: 'boolean', sortable: true},
         {
-            field: 'categories',
-            headerName: 'Categories',
+            field: 'name', headerName: 'Game', sortable: true, width: 300,
+            renderCell: ({value, row}) => {
+                const notOwned = row.ownership !== 'Own'
+                return (
+                    <Box sx={{display: 'flex', alignItems: 'center', height: '100%', gap: 0.5, color: notOwned ? 'text.disabled' : 'inherit'}}>
+                        {value}
+                        {notOwned && (
+                            <Tooltip title="Not in Collection">
+                                <MuiIcons.WarningAmber sx={{fontSize: 16, color: 'text.disabled'}}/>
+                            </Tooltip>
+                        )}
+                    </Box>
+                )
+            },
+        },
+        {
+            field: 'mechanics',
+            headerName: 'Mechanics',
             sortable: false,
             flex: 1,
-            minWidth: 150,
+            minWidth: 120,
             renderCell: ({value}) => (
-                <ChipList values={value} selectedValues={filters.categories} onToggle={handleCategoryToggle}/>
+                <Box sx={{display: 'flex', alignItems: 'center', height: '100%', width: '100%'}}>
+                    <ChipList values={value} selectedValues={effectiveSelectedMechanics} onToggle={handleMechanicToggle}/>
+                </Box>
             ),
         },
-        {field: 'players', headerName: 'Players', sortable: true},
+        {
+            field: 'themes',
+            headerName: 'Themes',
+            sortable: false,
+            flex: 1,
+            minWidth: 120,
+            renderCell: ({value}) => (
+                <Box sx={{display: 'flex', alignItems: 'center', height: '100%', width: '100%'}}>
+                    <ChipList values={value} selectedValues={filters.themes} onToggle={handleThemeToggle}/>
+                </Box>
+            ),
+        },
+        {field: 'players', headerName: 'Players', sortable: true, width: 90, renderCell: ({value}) => <Box sx={{display: 'flex', alignItems: 'center', height: '100%'}}>{value}</Box>},
         {
             field: 'playTimeMax',
             headerName: 'Max Play Time',
             sortable: true,
+            width: 130,
             type: 'number',
             align: 'left',
             headerAlign: 'left',
-            valueFormatter: (value) => formatMinutes(value),
+            renderCell: ({value}) => <Box sx={{display: 'flex', alignItems: 'center', height: '100%'}}>{formatMinutes(value)}</Box>,
         },
-        {field: 'weight', headerName: 'Weight', sortable: true, align: 'left', headerAlign: 'left'},
-        {
-            field: 'ownership',
-            headerName: 'Ownership',
-            width: 90,
-            sortable: true,
-            align: 'center',
-            headerAlign: 'center',
-            renderCell: ({value}) => {
-                if (!value) return null
-                const entry = ownershipIconMap[value]
-                if (!entry) return null
-                const Icon = MuiIcons[entry.icon]
-                return Icon ? <Icon fontSize="small" sx={{color: entry.color}} titleAccess={entry.key}/> : null
-            },
-        },
-    ], [filters.categories, handleCategoryToggle])
+        {field: 'weight', headerName: 'Weight', sortable: true, width: 80, align: 'left', headerAlign: 'left', renderCell: ({value}) => <Box sx={{display: 'flex', alignItems: 'center', height: '100%'}}>{value}</Box>},
+    ], [effectiveSelectedMechanics, handleMechanicToggle, filters.themes, handleThemeToggle])
 
     const sortedFilteredRows = useMemo(
         () => [...filteredRows].sort((a, b) => a.name.localeCompare(b.name)),
@@ -315,7 +400,7 @@ export default function App() {
         <ThemeProvider theme={theme}>
             <CssBaseline/>
             <PageBackground/>
-            <Box sx={{p: {xs: 2, md: 3}}}>
+            <Box ref={pageRef} sx={{p: {xs: 2, md: 3}}}>
                 <Typography variant="h4" gutterBottom>
                     Board Games
                 </Typography>
@@ -332,10 +417,12 @@ export default function App() {
                         </Button>
                         <Collapse in={filtersOpen}>
                             <Filters
+                                mobile
                                 filters={filters}
                                 onChange={setFilters}
                                 onClearAll={() => setFilters(defaultFilters)}
-                                allCategories={allCategories}
+                                allMechanics={allMechanics}
+                                allThemes={allThemes}
                                 playTimeRange={playTimeRange}
                                 playersRange={playersRange}
                                 weightOptions={weightOptions}
@@ -347,7 +434,8 @@ export default function App() {
                         filters={filters}
                         onChange={setFilters}
                         onClearAll={() => setFilters(defaultFilters)}
-                        allCategories={allCategories}
+                        allMechanics={allMechanics}
+                        allThemes={allThemes}
                         playTimeRange={playTimeRange}
                         playersRange={playersRange}
                         weightOptions={weightOptions}
@@ -362,7 +450,7 @@ export default function App() {
                 {isMobile ? (
                     <Box sx={{display: 'flex', flexDirection: 'column', gap: 1.5}}>
                         {sortedFilteredRows.map(row => (
-                            <GameCard key={row.id} row={row} selectedCategories={filters.categories} onCategoryToggle={handleCategoryToggle}/>
+                            <GameCard key={row.id} row={row} selectedMechanics={effectiveSelectedMechanics} onMechanicToggle={handleMechanicToggle} selectedThemes={filters.themes} onThemeToggle={handleThemeToggle}/>
                         ))}
                     </Box>
                 ) : (
@@ -370,13 +458,11 @@ export default function App() {
                         <DataGrid
                             rows={filteredRows}
                             columns={columns}
-                            pageSizeOptions={[10, 25, 50]}
+                            pageSizeOptions={[25, 50, 100]}
                             initialState={{
-                                pagination: {paginationModel: {pageSize: 25}},
+                                pagination: {paginationModel: {pageSize: 100}},
                                 sorting: {sortModel: [{field: 'name', sort: 'asc'}]},
                             }}
-                            autosizeOnMount
-                            autosizeOptions={{expand: true}}
                             getRowHeight={() => 'auto'}
                             disableRowSelectionOnClick
                             sx={{
