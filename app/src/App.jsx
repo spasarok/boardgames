@@ -114,7 +114,7 @@ function ChipList({values, selectedValues, onToggle}) {
     )
 }
 
-function GameCard({row, selectedCategories, onCategoryToggle}) {
+function GameCard({row, selectedMechanics, onMechanicToggle, selectedThemes, onThemeToggle}) {
     const statusEntry = statusIconMap[row.status]
     const StatusIcon = statusEntry ? MuiIcons[statusEntry.icon] : null
     const ownershipEntry = ownershipIconMap[row.ownership]
@@ -130,11 +130,12 @@ function GameCard({row, selectedCategories, onCategoryToggle}) {
                 <Box sx={{display: 'flex', alignItems: 'center', gap: 1, mb: 0.5}}>
                     {StatusIcon && <StatusIcon fontSize="small" sx={{color: statusEntry.color}} titleAccess={statusEntry.key}/>}
                     <Typography variant="subtitle1" fontWeight="bold" sx={{flex: 1}}>{row.name}</Typography>
-                    {row.categories.includes('Cooperative') && <Typography variant="caption" sx={{bgcolor: 'action.selected', px: 0.75, py: 0.25, borderRadius: 0.5}}>Co-op</Typography>}
-                    {row.categories.includes('Semi-cooperative') && <Typography variant="caption" sx={{bgcolor: 'action.selected', px: 0.75, py: 0.25, borderRadius: 0.5}}>Semi-coop</Typography>}
+                    {row.mechanics.includes('Cooperative') && <Typography variant="caption" sx={{bgcolor: 'action.selected', px: 0.75, py: 0.25, borderRadius: 0.5}}>Co-op</Typography>}
+                    {row.mechanics.includes('Semi-cooperative') && <Typography variant="caption" sx={{bgcolor: 'action.selected', px: 0.75, py: 0.25, borderRadius: 0.5}}>Semi-coop</Typography>}
                     {OwnershipIcon && <OwnershipIcon fontSize="small" sx={{color: ownershipEntry.color}} titleAccess={ownershipEntry.key}/>}
                 </Box>
-                {row.categories.length > 0 && <Box sx={{mb: 0.75}}><ChipList values={row.categories} selectedValues={selectedCategories} onToggle={onCategoryToggle}/></Box>}
+                {row.mechanics.length > 0 && <Box sx={{mb: 0.75}}><ChipList values={row.mechanics} selectedValues={selectedMechanics} onToggle={onMechanicToggle}/></Box>}
+                {row.themes.length > 0 && <Box sx={{mb: 0.75}}><ChipList values={row.themes} selectedValues={selectedThemes} onToggle={onThemeToggle}/></Box>}
                 {meta && <Typography variant="body2" color="text.secondary">{meta}</Typography>}
             </CardContent>
         </Card>
@@ -157,8 +158,8 @@ export default function App() {
     useEffect(() => {
         const el = pageRef.current
         if (!el) return
-        // 50 + 60 + 300 + 120 + 90 + 130 + 80 + ~30 chrome = ~860
-        const MIN_TABLE_WIDTH = 880
+        // 50 + 60 + 300 + 120 + 120 + 90 + 130 + 80 + ~30 chrome = ~980
+        const MIN_TABLE_WIDTH = 1000
         const ro = new ResizeObserver(([entry]) => {
             setTableOverflows(entry.contentRect.width < MIN_TABLE_WIDTH)
         })
@@ -178,7 +179,8 @@ export default function App() {
                     name,
                     status: game.status ?? null,
                     cooperative: game.cooperative === true,
-                    categories: Array.isArray(game.categories) ? game.categories : [],
+                    mechanics: Array.isArray(game.mechanics) ? game.mechanics : [],
+                    themes: Array.isArray(game.themes) ? game.themes : [],
                     players: pc ? `${pc.min}–${pc.max}` : '',
                     playerMin: pc?.min ?? null,
                     playerMax: pc?.max ?? null,
@@ -191,9 +193,15 @@ export default function App() {
         []
     )
 
-    const allCategories = useMemo(() => {
+    const allMechanics = useMemo(() => {
         const set = new Set()
-        rows.forEach(r => r.categories.forEach(c => set.add(c)))
+        rows.forEach(r => r.mechanics.forEach(c => set.add(c)))
+        return [...set].sort()
+    }, [rows])
+
+    const allThemes = useMemo(() => {
+        const set = new Set()
+        rows.forEach(r => r.themes.forEach(t => set.add(t)))
         return [...set].sort()
     }, [rows])
 
@@ -213,8 +221,10 @@ export default function App() {
         favoritesOnly: false,
         ownedOnly: false,
         cooperative: 'all',
-        categories: [],
-        categoriesMode: 'any',
+        mechanics: [],
+        mechanicsMode: 'any',
+        themes: [],
+        themesMode: 'any',
         playTimeMax: null,
         playerCount: null,
         weights: [],
@@ -227,13 +237,20 @@ export default function App() {
         return rows.filter(row => {
             if (filters.favoritesOnly && row.status !== 'Favorite') return false
             if (filters.ownedOnly && row.ownership !== 'Own' && row.ownership !== 'Trade/Sell') return false
-            if (filters.cooperative === 'cooperative' && !row.categories.includes('Cooperative') && !row.categories.includes('Semi-cooperative')) return false
-            if (filters.cooperative === 'competitive' && (row.categories.includes('Cooperative') || row.categories.includes('Semi-cooperative'))) return false
+            if (filters.cooperative === 'cooperative' && !row.mechanics.includes('Cooperative') && !row.mechanics.includes('Semi-cooperative')) return false
+            if (filters.cooperative === 'competitive' && (row.mechanics.includes('Cooperative') || row.mechanics.includes('Semi-cooperative'))) return false
 
-            if (filters.categories.length > 0) {
-                const match = filters.categoriesMode === 'any'
-                    ? filters.categories.some(c => row.categories.includes(c))
-                    : filters.categories.every(c => row.categories.includes(c))
+            if (filters.mechanics.length > 0) {
+                const match = filters.mechanicsMode === 'any'
+                    ? filters.mechanics.some(c => row.mechanics.includes(c))
+                    : filters.mechanics.every(c => row.mechanics.includes(c))
+                if (!match) return false
+            }
+
+            if (filters.themes.length > 0) {
+                const match = filters.themesMode === 'any'
+                    ? filters.themes.some(t => row.themes.includes(t))
+                    : filters.themes.every(t => row.themes.includes(t))
                 if (!match) return false
             }
 
@@ -258,23 +275,32 @@ export default function App() {
         })
     }, [rows, filters])
 
-    const handleCategoryToggle = useCallback((cat) => {
+    const handleMechanicToggle = useCallback((cat) => {
         setFilters(f => ({
             ...f,
-            categories: f.categories.includes(cat)
-                ? f.categories.filter(c => c !== cat)
-                : [...f.categories, cat],
+            mechanics: f.mechanics.includes(cat)
+                ? f.mechanics.filter(c => c !== cat)
+                : [...f.mechanics, cat],
         }))
     }, [])
 
-    const effectiveSelectedCategories = useMemo(() => {
-        const cats = [...filters.categories]
+    const handleThemeToggle = useCallback((theme) => {
+        setFilters(f => ({
+            ...f,
+            themes: f.themes.includes(theme)
+                ? f.themes.filter(t => t !== theme)
+                : [...f.themes, theme],
+        }))
+    }, [])
+
+    const effectiveSelectedMechanics = useMemo(() => {
+        const cats = [...filters.mechanics]
         if (filters.cooperative === 'cooperative') {
             if (!cats.includes('Cooperative')) cats.push('Cooperative')
             if (!cats.includes('Semi-cooperative')) cats.push('Semi-cooperative')
         }
         return cats
-    }, [filters.categories, filters.cooperative])
+    }, [filters.mechanics, filters.cooperative])
 
     const columns = useMemo(() => [
         {
@@ -328,14 +354,26 @@ export default function App() {
             },
         },
         {
-            field: 'categories',
-            headerName: 'Categories',
+            field: 'mechanics',
+            headerName: 'Mechanics',
             sortable: false,
             flex: 1,
             minWidth: 120,
             renderCell: ({value}) => (
                 <Box sx={{display: 'flex', alignItems: 'center', height: '100%', width: '100%'}}>
-                    <ChipList values={value} selectedValues={effectiveSelectedCategories} onToggle={handleCategoryToggle}/>
+                    <ChipList values={value} selectedValues={effectiveSelectedMechanics} onToggle={handleMechanicToggle}/>
+                </Box>
+            ),
+        },
+        {
+            field: 'themes',
+            headerName: 'Themes',
+            sortable: false,
+            flex: 1,
+            minWidth: 120,
+            renderCell: ({value}) => (
+                <Box sx={{display: 'flex', alignItems: 'center', height: '100%', width: '100%'}}>
+                    <ChipList values={value} selectedValues={filters.themes} onToggle={handleThemeToggle}/>
                 </Box>
             ),
         },
@@ -351,7 +389,7 @@ export default function App() {
             renderCell: ({value}) => <Box sx={{display: 'flex', alignItems: 'center', height: '100%'}}>{formatMinutes(value)}</Box>,
         },
         {field: 'weight', headerName: 'Weight', sortable: true, width: 80, align: 'left', headerAlign: 'left', renderCell: ({value}) => <Box sx={{display: 'flex', alignItems: 'center', height: '100%'}}>{value}</Box>},
-    ], [effectiveSelectedCategories, handleCategoryToggle])
+    ], [effectiveSelectedMechanics, handleMechanicToggle, filters.themes, handleThemeToggle])
 
     const sortedFilteredRows = useMemo(
         () => [...filteredRows].sort((a, b) => a.name.localeCompare(b.name)),
@@ -382,7 +420,8 @@ export default function App() {
                                 filters={filters}
                                 onChange={setFilters}
                                 onClearAll={() => setFilters(defaultFilters)}
-                                allCategories={allCategories}
+                                allMechanics={allMechanics}
+                                allThemes={allThemes}
                                 playTimeRange={playTimeRange}
                                 playersRange={playersRange}
                                 weightOptions={weightOptions}
@@ -394,7 +433,8 @@ export default function App() {
                         filters={filters}
                         onChange={setFilters}
                         onClearAll={() => setFilters(defaultFilters)}
-                        allCategories={allCategories}
+                        allMechanics={allMechanics}
+                        allThemes={allThemes}
                         playTimeRange={playTimeRange}
                         playersRange={playersRange}
                         weightOptions={weightOptions}
@@ -409,7 +449,7 @@ export default function App() {
                 {isMobile ? (
                     <Box sx={{display: 'flex', flexDirection: 'column', gap: 1.5}}>
                         {sortedFilteredRows.map(row => (
-                            <GameCard key={row.id} row={row} selectedCategories={effectiveSelectedCategories} onCategoryToggle={handleCategoryToggle}/>
+                            <GameCard key={row.id} row={row} selectedMechanics={effectiveSelectedMechanics} onMechanicToggle={handleMechanicToggle} selectedThemes={filters.themes} onThemeToggle={handleThemeToggle}/>
                         ))}
                     </Box>
                 ) : (

@@ -39,15 +39,61 @@ function FilterSection({label, onClear, children}) {
     )
 }
 
-export default function Filters({filters, onChange, onClearAll, allCategories, playTimeRange, playersRange, weightOptions}) {
+function MultiSelectFilter({label, field, modeField, options, filters, update}) {
+    const selected = filters[field]
+    return (
+        <FilterSection
+            label={selected.length ? `${label} (${selected.length})` : label}
+            onClear={selected.length ? () => update(field, []) : null}
+        >
+            <Autocomplete
+                multiple
+                size="small"
+                options={options}
+                value={selected}
+                onChange={(_, v) => update(field, v)}
+                renderInput={(params) => (
+                    <TextField
+                        {...params}
+                        placeholder={selected.length ? '' : `All ${label.toLowerCase()}`}
+                        size="small"
+                    />
+                )}
+                renderTags={(value, getTagProps) =>
+                    value.map((option, index) => (
+                        <Chip label={option} size="small" {...getTagProps({index})} key={option}/>
+                    ))
+                }
+                sx={{width: 280}}
+            />
+            {selected.length > 1 && (
+                <Box sx={{mt: 0.5, display: 'flex', alignItems: 'center', gap: 1}}>
+                    <Typography variant="caption" color="text.secondary">Match:</Typography>
+                    <ToggleButtonGroup
+                        value={filters[modeField]}
+                        exclusive
+                        size="small"
+                        onChange={(_, v) => v && update(modeField, v)}
+                    >
+                        <ToggleButton value="any">Any</ToggleButton>
+                        <ToggleButton value="all">All</ToggleButton>
+                    </ToggleButtonGroup>
+                </Box>
+            )}
+        </FilterSection>
+    )
+}
+
+export default function Filters({filters, onChange, onClearAll, allMechanics, allThemes, playTimeRange, playersRange, weightOptions}) {
     const update = (key, value) => onChange({...filters, [key]: value})
 
     const isFiltered = filters.favoritesOnly || filters.ownedOnly || filters.cooperative !== 'all' ||
-        filters.categories.length > 0 || filters.playTimeMax != null ||
+        filters.mechanics.length > 0 || filters.themes.length > 0 || filters.playTimeMax != null ||
         filters.playerCount != null || filters.weights.length > 0
 
     return (
         <Box sx={{mb: 3, p: 2, bgcolor: 'rgba(255,255,255,0.75)', borderRadius: 1}}>
+            <Box sx={{display: 'flex', flexDirection: 'column', gap: 2}}>
             <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 3, alignItems: 'flex-start'}}>
             <FilterSection label="Cooperative">
                 <ToggleButtonGroup
@@ -62,44 +108,27 @@ export default function Filters({filters, onChange, onClearAll, allCategories, p
                 </ToggleButtonGroup>
             </FilterSection>
 
+            <MultiSelectFilter label="Mechanics" field="mechanics" modeField="mechanicsMode" options={allMechanics} filters={filters} update={update}/>
+
+            <MultiSelectFilter label="Themes" field="themes" modeField="themesMode" options={allThemes} filters={filters} update={update}/>
+            </Box>
+
+            <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 3, alignItems: 'flex-start'}}>
             <FilterSection
-                label={filters.categories.length ? `Categories (${filters.categories.length})` : 'Categories'}
-                onClear={filters.categories.length ? () => update('categories', []) : null}
+                label="Weight"
+                onClear={filters.weights.length ? () => update('weights', []) : null}
             >
-                <Autocomplete
-                    multiple
+                <ToggleButtonGroup
+                    value={filters.weights}
                     size="small"
-                    options={allCategories}
-                    value={filters.categories}
-                    onChange={(_, v) => update('categories', v)}
-                    renderInput={(params) => (
-                        <TextField
-                            {...params}
-                            placeholder={filters.categories.length ? '' : 'All categories'}
-                            size="small"
-                        />
-                    )}
-                    renderTags={(value, getTagProps) =>
-                        value.map((option, index) => (
-                            <Chip label={option} size="small" {...getTagProps({index})} key={option}/>
-                        ))
-                    }
-                    sx={{width: 280}}
-                />
-                {filters.categories.length > 1 && (
-                    <Box sx={{mt: 0.5, display: 'flex', alignItems: 'center', gap: 1}}>
-                        <Typography variant="caption" color="text.secondary">Match:</Typography>
-                        <ToggleButtonGroup
-                            value={filters.categoriesMode}
-                            exclusive
-                            size="small"
-                            onChange={(_, v) => v && update('categoriesMode', v)}
-                        >
-                            <ToggleButton value="any">Any</ToggleButton>
-                            <ToggleButton value="all">All</ToggleButton>
-                        </ToggleButtonGroup>
-                    </Box>
-                )}
+                    onChange={(_, v) => update('weights', v)}
+                >
+                    {weightOptions.map(w => (
+                        <ToggleButton key={w} value={w} sx={{textTransform: 'capitalize'}}>
+                            {w}
+                        </ToggleButton>
+                    ))}
+                </ToggleButtonGroup>
             </FilterSection>
 
             <FilterSection
@@ -146,23 +175,6 @@ export default function Filters({filters, onChange, onClearAll, allCategories, p
                 </Box>
             </FilterSection>
 
-            <FilterSection
-                label="Weight"
-                onClear={filters.weights.length ? () => update('weights', []) : null}
-            >
-                <ToggleButtonGroup
-                    value={filters.weights}
-                    size="small"
-                    onChange={(_, v) => update('weights', v)}
-                >
-                    {weightOptions.map(w => (
-                        <ToggleButton key={w} value={w} sx={{textTransform: 'capitalize'}}>
-                            {w}
-                        </ToggleButton>
-                    ))}
-                </ToggleButtonGroup>
-            </FilterSection>
-
             <FilterSection label="Favorites">
                 <FormControlLabel
                     control={
@@ -201,6 +213,7 @@ export default function Filters({filters, onChange, onClearAll, allCategories, p
                         </Button>
                     </Box>
                 )}
+            </Box>
             </Box>
         </Box>
     )

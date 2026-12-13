@@ -1,4 +1,4 @@
-categories:
+mechanics:
   Abstract Strategy:
     description: "Minimal theme; pure strategy, perfect information (Chess, Go, Azul)"
     examples:

@@ -1,9 +1,12 @@
 games:
   7 Wonders:
-    categories:
+    mechanics:
       - "Drafting"
       - "Simultaneous Play"
       - "Cards"
+    themes:
+      - "Ancient Civilizations"
+      - "Classical Antiquity"
     player_count:
       min: 2
       max: 7
@@ -13,13 +16,13 @@ games:
     rules_link: [ Link to rules - fill out later ]
     ownership: "Own"
     status: "Play Sometimes"
-    themes:
-      - "Ancient civilizations"
-      - "City-building"
     weight: 2.5
   7 Wonders Duel:
-    categories:
+    mechanics:
       - "Resource Management"
+    themes:
+      - "Ancient Civilizations"
+      - "Classical Antiquity"
     player_count:
       min: 2
       max: 2
@@ -28,15 +31,16 @@ games:
       max: 0:45
     ownership: "Own"
     status: "Play Sometimes"
-    themes:
-      - "Ancient civilizations"
-      - "City-building"
     weight: 2.5
   Aeon's End:
-    categories:
+    mechanics:
       - "Cooperative"
       - "Deck-building"
       - "Cards"
+    themes:
+      - "Dungeon"
+      - "Horror"
+      - "Monsters"
     ownership: "Own"
     player_count:
       min: 1
@@ -47,10 +51,14 @@ games:
     status: "Play Rarely"
     weight: 2.5
   "Ascension: Two Year Collector's Edition":
-    categories:
+    mechanics:
       - "Cooperative"
       - "Deck-building"
       - "Cards"
+    themes:
+      - "Gems"
+      - "Fantasy"
+      - "Steampunk"
     ownership: "Own"
     player_count:
       min: 1
@@ -61,10 +69,14 @@ games:
     status: "Play Rarely"
     weight: 2.5
   Agricola:
-    categories:
+    mechanics:
       - "European"
       - "Worker Placement"
       - "Resource Management"
+    themes:
+      - "Agriculture"
+      - "Early Modern"
+      - "Farming"
     ownership: "Own"
     player_count:
       min: 1
@@ -75,7 +87,9 @@ games:
     status: "Play Sometimes"
     weight: 3.0
   Boggle:
-    categories:
+    mechanics:
+      - "Wordplay"
+    themes:
       - "Wordplay"
     ownership: "Own"
     player_count:
@@ -87,9 +101,13 @@ games:
     status: "Favorite"
     weight: 1.5
   "Century: Spice Road":
-    categories:
+    mechanics:
       - "Engine-building"
       - "Resource Management"
+    themes:
+      - "Middle Ages"
+      - "Renaissance"
+      - "Trade"
     ownership: "Own"
     player_count:
       min: 2
@@ -100,11 +118,13 @@ games:
     status: "Play Rarely"
     weight: 2.5
   Codenames Pictures:
-    categories:
+    mechanics:
       - "Cooperative"
       - "Party"
       - "Wordplay"
       - "Guessing"
+    themes:
+      - "Pictures"
     ownership: "Own"
     player_count:
       min: 4
@@ -115,9 +135,11 @@ games:
     status: "Favorite"
     weight: 1.5
   D.C. Deck-building Game:
-    categories:
+    mechanics:
       - "Deck-building"
       - "Cards"
+    themes:
+      - "Superheros"
     ownership: "Own"
     player_count:
       min: 2
@@ -128,10 +150,14 @@ games:
     status: "Play Rarely"
     weight: 2.5
   Dead of Winter:
-    categories:
+    mechanics:
       - "Cooperative"
       - "Semi-cooperative"
       - "Randomness"
+    themes:
+      - "Apocalyptic"
+      - "Horror"
+      - "Zombies"
     ownership: "Own"
     player_count:
       min: 2
@@ -142,9 +168,11 @@ games:
     status: "Play Sometimes"
     weight: 3.0
   Dominion:
-    categories:
+    mechanics:
       - "Deck-building"
       - "Cards"
+    themes:
+      - "Medieval"
     ownership: "Own"
     player_count:
       min: 2
@@ -155,9 +183,11 @@ games:
     status: "Favorite"
     weight: 2.0
   "Dominion: Intrigue":
-    categories:
+    mechanics:
       - "Deck-building"
       - "Cards"
+    themes:
+      - "Medieval"
     ownership: "Own"
     player_count:
       min: 2
@@ -168,10 +198,13 @@ games:
     status: "Favorite"
     weight: 2.0
   Friday:
-    categories:
+    mechanics:
       - "Solo"
       - "Deck-building"
       - "Cards"
+    themes:
+      - "Island"
+      - "Survival"
     ownership: "Own"
     player_count:
       min: 1
@@ -182,9 +215,11 @@ games:
     status: "Play Sometimes"
     weight: 2.0
   Furnace:
-    categories:
+    mechanics:
       - "Engine-building"
       - "Resource Management"
+    themes:
+      - "Industrial"
     ownership: "Own"
     player_count:
       min: 2
@@ -195,11 +230,15 @@ games:
     status: "Want to Play"
     weight: 2.0
   Jaipur:
-    categories:
+    mechanics:
       - "Set Collection"
       - "Hand Management"
       - "Resource Management"
       - "Cards"
+    themes:
+      - "Camels"
+      - "Early Modern"
+      - "Trade"
     ownership: "Own"
     player_count:
       min: 2
@@ -210,11 +249,17 @@ games:
     status: "Play Rarely"
     weight: 2.0
   Keep the Heroes Out:
-    categories:
+    mechanics:
       - "Cooperative"
+      - "Dungeon"
       - "Hand Management"
       - "Randomness"
       - "Cards"
+    themes:
+      - "Cute"
+      - "Fantasy"
+      - "Monsters"
+      - "Treasure"
     ownership: "Own"
     player_count:
       min: 1
@@ -225,10 +270,15 @@ games:
     status: "Favorite"
     weight: 2.0
   Legendary Encounters:
-    categories:
+    mechanics:
       - "Cooperative"
       - "Deck-building"
       - "Cards"
+    themes:
+      - "Aliens"
+      - "Horror"
+      - "Sci-fi"
+      - "Spaceship"
     ownership: "Own"
     player_count:
       min: 1
@@ -239,8 +289,13 @@ games:
     status: "Play Sometimes"
     weight: 2.5
   Nemesis:
-    categories:
+    mechanics:
       - "Cooperative"
+    themes:
+      - "Aliens"
+      - "Horror"
+      - "Sci-fi"
+      - "Spaceship"
     player_count:
       min: 1
       max: 5
@@ -250,11 +305,15 @@ games:
     status: "Want to Play"
     weight: 3.5
   Poetry for Neanderthals:
-    categories:
+    mechanics:
       - "Cooperative"
       - "Party"
       - "Wordplay"
       - "Guessing"
+    themes:
+      - "Prehistoric"
+      - "Silly"
+      - "Wordplay"
     ownership: "Own"
     player_count:
       min: 3
@@ -265,10 +324,13 @@ games:
     status: "Favorite"
     weight: 1.5
   Power Grid:
-    categories:
+    mechanics:
       - "European"
       - "Bidding"
       - "Resource Management"
+    themes:
+      - "America"
+      - "Industrial"
     ownership: "Own"
     player_count:
       min: 2
@@ -279,10 +341,13 @@ games:
     status: "Play Sometimes"
     weight: 3.0
   Race for the Galaxy:
-    categories:
+    mechanics:
       - "Hand Management"
       - "Engine-building"
       - "Resource Management"
+    themes:
+      - "Sci-fi"
+      - "Space"
     ownership: "Own"
     player_count:
       min: 2
@@ -293,11 +358,14 @@ games:
     status: "Favorite"
     weight: 3.0
   Radlands:
-    categories:
+    mechanics:
       - "Hand Management"
       - "Engine-building"
       - "Resource Management"
       - "Cards"
+    themes:
+      - "Apocalyptic"
+      - "Gritty"
     ownership: "Own"
     player_count:
       min: 2
@@ -308,10 +376,13 @@ games:
     status: "Play Sometimes"
     weight: 3.0
   Robinson Crusoe:
-    categories:
+    mechanics:
       - "Cooperative"
       - "Randomness"
       - "Resource Management"
+    themes:
+      - "Island"
+      - "Survival"
     ownership: "Own"
     player_count:
       min: 1
@@ -322,10 +393,13 @@ games:
     status: "Want to Play"
     weight: 3.0
   Roll for the Galaxy:
-    categories:
+    mechanics:
       - "Dice Rolling"
       - "Engine-building"
       - "Resource Management"
+    themes:
+      - "Sci-fi"
+      - "Space"
     ownership: "Own"
     player_count:
       min: 2
@@ -336,8 +410,10 @@ games:
     status: "Play Sometimes"
     weight: 3.0
   Scrabble:
-    categories:
+    mechanics:
       - "Family"
+      - "Wordplay"
+    themes:
       - "Wordplay"
     ownership: "Own"
     player_count:
@@ -349,12 +425,17 @@ games:
     status: "Favorite"
     weight: 2.0
   Settlers of Catan:
-    categories:
+    mechanics:
       - "European"
       - "Dice Rolling"
       - "Randomness"
       - "Resource Management"
       - "Cards"
+    themes:
+      - "Agriculture"
+      - "Island"
+      - "Norse"
+      - "Settlements"
     ownership: "Own"
     player_count:
       min: 3
@@ -365,10 +446,14 @@ games:
     status: "Play Rarely"
     weight: 2.5
   Shadowrift:
-    categories:
+    mechanics:
       - "Cooperative"
       - "Deck-building"
       - "Cards"
+    themes:
+      - "Horror"
+      - "Monsters"
+      - "Town"
     ownership: "Own"
     player_count:
       min: 1
@@ -379,10 +464,13 @@ games:
     status: "Play Sometimes"
     weight: 2.5
   Spirit Island:
-    categories:
+    mechanics:
       - "Cooperative"
       - "Randomness"
       - "Resource Management"
+    themes:
+      - "Colonization"
+      - "Island"
     ownership: "Own"
     player_count:
       min: 1
@@ -390,12 +478,16 @@ games:
     play_time:
       min: 0:30
       max: 1
-    status: "Play Sometimes"
+    status: "Want to Play"
     weight: 2.5
   Splendor:
-    categories:
+    mechanics:
       - "Set Collection"
       - "Resource Management"
+    themes:
+      - "Gems"
+      - "Nobles"
+      - "Renaissance"
     ownership: "Own"
     player_count:
       min: 2
@@ -406,9 +498,11 @@ games:
     status: "Play Sometimes"
     weight: 2.5
   "Splendor: Pokemon":
-    categories:
+    mechanics:
       - "Set Collection"
       - "Resource Management"
+    themes:
+      - "Pokemon"
     ownership: "Own"
     player_count:
       min: 2
@@ -419,9 +513,12 @@ games:
     status: "Want to Play"
     weight: 2.5
   Stone Age:
-    categories:
+    mechanics:
       - "Worker Placement"
       - "Resource Management"
+    themes:
+      - "Prehistoric"
+      - "Town"
     ownership: "Own"
     player_count:
       min: 2
@@ -432,10 +529,14 @@ games:
     status: "Play Rarely"
     weight: 3.0
   Sushi Go!:
-    categories:
+    mechanics:
       - "Drafting"
       - "Set Collection"
       - "Cards"
+    themes:
+      - "Cute"
+      - "Food"
+      - "Sushi"
     ownership: "Own"
     player_count:
       min: 2
@@ -446,9 +547,13 @@ games:
     status: "Favorite"
     weight: 1.5
   Terraforming Mars:
-    categories:
+    mechanics:
       - "Engine-building"
       - "Resource Management"
+    themes:
+      - "Mars"
+      - "Sci-fi"
+      - "Space"
     ownership: "Own"
     player_count:
       min: 1
@@ -459,9 +564,12 @@ games:
     status: "Play Rarely"
     weight: 3.0
   Tiny Epic Galaxies:
-    categories:
+    mechanics:
       - "Engine-building"
       - "Resource Management"
+    themes:
+      - "Sci-fi"
+      - "Space"
     ownership: "Own"
     player_count:
       min: 2
@@ -472,9 +580,11 @@ games:
     status: "Play Sometimes"
     weight: 3.0
   Valley of the Kings:
-    categories:
+    mechanics:
       - "Deck-building"
       - "Cards"
+    themes:
+      - "Egypt"
     ownership: "Own"
     player_count:
       min: 1
@@ -485,10 +595,14 @@ games:
     status: "Favorite"
     weight: 2.0
   Warp's Edge:
-    categories:
+    mechanics:
       - "Solo"
       - "Deck-building"
       - "Cards"
+    themes:
+      - "Sci-fi"
+      - "Space"
+      - "Spaceship"
     ownership: "Own"
     player_count:
       min: 1
@@ -499,10 +613,12 @@ games:
     status: "Want to Play"
     weight: 2.0
   Zombie Dice:
-    categories:
+    mechanics:
       - "Push-your-luck"
       - "Dice Rolling"
       - "Randomness"
+    themes:
+      - "Zombies"
     ownership: "Own"
     player_count:
       min: 2
