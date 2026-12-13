@@ -197,6 +197,21 @@ games:
       max: 0:45
     status: "Favorite"
     weight: 2.0
+  Flip 7:
+    mechanics:
+      - "Push-your-luck"
+      - "Cards"
+    themes:
+      - "Numbers"
+    ownership: "Own"
+    player_count:
+      min: 3
+      max: 8
+    play_time:
+      min: 0:15
+      max: 0:30
+    status: "Favorite"
+    weight: 1
   Friday:
     mechanics:
       - "Solo"
@@ -512,6 +527,20 @@ games:
       max: 0:45
     status: "Want to Play"
     weight: 2.5
+  Spot It:
+    mechanics:
+      - "Matching"
+    themes:
+      - "Pictures"
+    ownership: "Own"
+    player_count:
+      min: 1
+      max: 8
+    play_time:
+      min: 0:05
+      max: 0:15
+    status: "Favorite"
+    weight: 0.5
   Stone Age:
     mechanics:
       - "Worker Placement"
