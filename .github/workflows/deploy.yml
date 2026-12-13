@@ -30,7 +30,7 @@ jobs:
         working-directory: app
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: docs
+          path: app/dist
 
   deploy:
     needs: build

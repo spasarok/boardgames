@@ -10,7 +10,7 @@ node_modules/
 /coverage
 
 # Built by CI (see .github/workflows/deploy.yml)
-/docs
+/app/dist
 
 # Logs
 *.log
