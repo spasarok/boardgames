@@ -84,17 +84,22 @@ function MultiSelectFilter({label, field, modeField, options, filters, update}) 
     )
 }
 
-export default function Filters({filters, onChange, onClearAll, allMechanics, allThemes, playTimeRange, playersRange, weightOptions}) {
+export default function Filters({filters, onChange, onClearAll, allMechanics, allThemes, playTimeRange, playersRange, weightOptions, mobile = false}) {
     const update = (key, value) => onChange({...filters, [key]: value})
 
     const isFiltered = filters.favoritesOnly || filters.ownedOnly || filters.cooperative !== 'all' ||
         filters.mechanics.length > 0 || filters.themes.length > 0 || filters.playTimeMax != null ||
         filters.playerCount != null || filters.weights.length > 0
 
+    // Desktop: two wrapping rows. Mobile: every filter on its own row.
+    const rowSx = mobile
+        ? {display: 'flex', flexDirection: 'column', gap: 2, alignItems: 'flex-start'}
+        : {display: 'flex', flexWrap: 'wrap', gap: 3, alignItems: 'flex-start'}
+
     return (
         <Box sx={{mb: 3, p: 2, bgcolor: 'rgba(255,255,255,0.75)', borderRadius: 1}}>
             <Box sx={{display: 'flex', flexDirection: 'column', gap: 2}}>
-            <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 3, alignItems: 'flex-start'}}>
+            <Box sx={rowSx}>
             <FilterSection label="Cooperative">
                 <ToggleButtonGroup
                     value={filters.cooperative}
@@ -113,7 +118,7 @@ export default function Filters({filters, onChange, onClearAll, allMechanics, al
             <MultiSelectFilter label="Themes" field="themes" modeField="themesMode" options={allThemes} filters={filters} update={update}/>
             </Box>
 
-            <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 3, alignItems: 'flex-start'}}>
+            <Box sx={rowSx}>
             <FilterSection
                 label="Weight"
                 onClear={filters.weights.length ? () => update('weights', []) : null}
@@ -175,6 +180,7 @@ export default function Filters({filters, onChange, onClearAll, allMechanics, al
                 </Box>
             </FilterSection>
 
+            <Box sx={mobile ? {display: 'flex', gap: 3} : {display: 'contents'}}>
             <FilterSection label="Favorites">
                 <FormControlLabel
                     control={
@@ -204,9 +210,10 @@ export default function Filters({filters, onChange, onClearAll, allMechanics, al
                     sx={{m: 0}}
                 />
             </FilterSection>
+            </Box>
 
                 {isFiltered && (
-                    <Box sx={{alignSelf: 'center', ml: 'auto'}}>
+                    <Box sx={mobile ? {} : {alignSelf: 'center', ml: 'auto'}}>
                         <Button variant="outlined" size="small" onClick={onClearAll}
                             color="primary">
                             Clear all

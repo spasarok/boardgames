@@ -417,6 +417,7 @@ export default function App() {
                         </Button>
                         <Collapse in={filtersOpen}>
                             <Filters
+                                mobile
                                 filters={filters}
                                 onChange={setFilters}
                                 onClearAll={() => setFilters(defaultFilters)}
